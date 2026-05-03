@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SlWarehouseAccountMapper">
+
+    <resultMap type="SlWarehouseAccount" id="SlWarehouseAccountResult">
+        <result property="id"    column="id"    />
+        <result property="cashAmount"    column="cash_amount"    />
+        <result property="wechatAmount"    column="wechat_amount"    />
+        <result property="ticketAmount"    column="ticket_amount"    />
+        <result property="ticketCount"    column="ticket_count"    />
+    </resultMap>
+
+    <sql id="selectSlWarehouseAccountVo">
+        select id, cash_amount, wechat_amount, ticket_amount, ticket_count from sl_warehouse_account
+    </sql>
+
+    <select id="selectSlWarehouseAccountList" parameterType="SlWarehouseAccount" resultMap="SlWarehouseAccountResult">
+        <include refid="selectSlWarehouseAccountVo"/>
+        <where>
+            <if test="cashAmount != null "> and cash_amount = #{cashAmount}</if>
+            <if test="wechatAmount != null "> and wechat_amount = #{wechatAmount}</if>
+            <if test="ticketAmount != null "> and ticket_amount = #{ticketAmount}</if>
+            <if test="ticketCount != null "> and ticket_count = #{ticketCount}</if>
+        </where>
+    </select>
+
+    <select id="selectSlWarehouseAccountById" parameterType="Long" resultMap="SlWarehouseAccountResult">
+        <include refid="selectSlWarehouseAccountVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectByHouseIds" resultType="com.ruoyi.system.domain.SlWarehouseAccount">
+        select * from sl_warehouse_account where id in
+        <foreach item="houseId" collection="houseIds" open="(" separator="," close=")">
+            #{houseId}
+        </foreach>
+    </select>
+
+    <insert id="insertSlWarehouseAccount" parameterType="SlWarehouseAccount">
+        insert into sl_warehouse_account
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="cashAmount != null">cash_amount,</if>
+            <if test="wechatAmount != null">wechat_amount,</if>
+            <if test="ticketAmount != null">ticket_amount,</if>
+            <if test="ticketCount != null">ticket_count,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="cashAmount != null">#{cashAmount},</if>
+            <if test="wechatAmount != null">#{wechatAmount},</if>
+            <if test="ticketAmount != null">#{ticketAmount},</if>
+            <if test="ticketCount != null">#{ticketCount},</if>
+        </trim>
+    </insert>
+
+    <update id="updateSlWarehouseAccount" parameterType="SlWarehouseAccount">
+        update sl_warehouse_account
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="cashAmount != null">cash_amount = #{cashAmount},</if>
+            <if test="wechatAmount != null">wechat_amount = #{wechatAmount},</if>
+            <if test="ticketAmount != null">ticket_amount = #{ticketAmount},</if>
+            <if test="ticketCount != null">ticket_count = #{ticketCount},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSlWarehouseAccountById" parameterType="Long">
+        delete from sl_warehouse_account where id = #{id}
+    </delete>
+
+    <delete id="deleteSlWarehouseAccountByIds" parameterType="String">
+        delete from sl_warehouse_account where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

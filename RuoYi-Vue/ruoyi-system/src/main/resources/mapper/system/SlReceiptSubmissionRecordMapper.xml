@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SlReceiptSubmissionRecordMapper">
+
+    <resultMap type="SlReceiptSubmissionRecord" id="SlReceiptSubmissionRecordResult">
+        <result property="id"    column="id"    />
+        <result property="recordDate"    column="record_date"    />
+        <result property="receiptIds"    column="receipt_ids"    />
+        <result property="receiptCount"    column="receipt_count"    />
+        <result property="totalAmount"    column="total_amount"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="remark"    column="remark"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectSlReceiptSubmissionRecordVo">
+        select id, record_date, receipt_ids, receipt_count, total_amount, operator_id, remark, status, create_time from sl_receipt_submission_record
+    </sql>
+
+    <select id="selectSlReceiptSubmissionRecordList" parameterType="SlReceiptSubmissionRecord" resultMap="SlReceiptSubmissionRecordResult">
+        <include refid="selectSlReceiptSubmissionRecordVo"/>
+        <where>
+            <if test="recordDate != null "> and record_date = #{recordDate}</if>
+            <if test="receiptIds != null  and receiptIds != ''"> and receipt_ids = #{receiptIds}</if>
+            <if test="receiptCount != null "> and receipt_count = #{receiptCount}</if>
+            <if test="totalAmount != null "> and total_amount = #{totalAmount}</if>
+            <if test="operatorId != null "> and operator_id = #{operatorId}</if>
+            <if test="status != null "> and status = #{status}</if>
+        </where>
+        order by status asc ,id desc
+    </select>
+
+    <select id="selectSlReceiptSubmissionRecordById" parameterType="Long" resultMap="SlReceiptSubmissionRecordResult">
+        <include refid="selectSlReceiptSubmissionRecordVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectById" resultType="com.ruoyi.system.domain.SlReceiptSubmissionRecord">
+        select * from sl_receipt_submission_record where id = #{id}
+    </select>
+    <select id="listParams" resultType="com.ruoyi.system.domain.SlReceiptSubmissionRecord">
+        select * from sl_receipt_submission_record
+            <include refid="querySql"></include>
+        order by `status` asc, create_time desc
+        <if test="page != null">
+            limit #{page.offset},#{page.pageSize}
+        </if>
+    </select>
+    <select id="countParams" resultType="java.lang.Long">
+        select count(*) from sl_receipt_submission_record
+            <include refid="querySql"></include>
+    </select>
+    <sql id="querySql">
+        <where>
+            <if test="params.userIds !=null">
+                <if test="params.userIds.size() > 0">
+                    and operator_id in
+                    <foreach item="userId" collection="params.userIds" open="(" separator="," close=")">
+                        #{userId}
+                    </foreach>
+                </if>
+            </if>
+            <if test="params.statusSet !=null">
+                <if test="params.statusSet.size() > 0">
+                    and status in
+                    <foreach item="status" collection="params.statusSet" open="(" separator="," close=")">
+                        #{status}
+                    </foreach>
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <insert id="insertSlReceiptSubmissionRecord" parameterType="SlReceiptSubmissionRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into sl_receipt_submission_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="recordDate != null">record_date,</if>
+            <if test="receiptIds != null">receipt_ids,</if>
+            <if test="receiptCount != null">receipt_count,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="remark != null">remark,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="recordDate != null">#{recordDate},</if>
+            <if test="receiptIds != null">#{receiptIds},</if>
+            <if test="receiptCount != null">#{receiptCount},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateSlReceiptSubmissionRecord" parameterType="SlReceiptSubmissionRecord">
+        update sl_receipt_submission_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="recordDate != null">record_date = #{recordDate},</if>
+            <if test="receiptIds != null">receipt_ids = #{receiptIds},</if>
+            <if test="receiptCount != null">receipt_count = #{receiptCount},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSlReceiptSubmissionRecordById" parameterType="Long">
+        delete from sl_receipt_submission_record where id = #{id}
+    </delete>
+
+    <delete id="deleteSlReceiptSubmissionRecordByIds" parameterType="String">
+        delete from sl_receipt_submission_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

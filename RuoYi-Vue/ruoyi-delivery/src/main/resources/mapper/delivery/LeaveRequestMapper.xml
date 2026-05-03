@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.delivery.mapper.LeaveRequestMapper">
+
+    <resultMap id="LeaveRequestResult" type="com.ruoyi.delivery.domain.LeaveRequest">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="leaveDateStart" column="leave_date_start"/>
+        <result property="leaveDateEnd" column="leave_date_end"/>
+        <result property="leaveType" column="leave_type"/>
+        <result property="reason" column="reason"/>
+        <result property="status" column="status"/>
+        <result property="isDeleted" column="del_flag"/>
+        <result property="createdAt" column="create_time"/>
+        <result property="updatedAt" column="update_time"/>
+    </resultMap>
+
+    <insert id="insertLeaveRequest" parameterType="com.ruoyi.delivery.domain.LeaveRequest" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sl_leave_request
+        (user_id, user_name, leave_date_start, leave_date_end, leave_type, reason, status, del_flag, create_time, update_time)
+        VALUES
+        (#{userId}, #{userName}, #{leaveDateStart}, #{leaveDateEnd}, #{leaveType}, #{reason}, #{status}, '0', NOW(), NOW())
+    </insert>
+
+    <select id="selectLeaveRequestList" resultMap="LeaveRequestResult">
+        SELECT *
+        FROM sl_leave_request
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+        <if test="leaveDateStart != null">
+            AND leave_date_start &gt;= #{leaveDateStart}
+        </if>
+        <if test="leaveDateEnd != null">
+            AND leave_date_end &lt;= #{leaveDateEnd}
+        </if>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectOverlappingLeaves" resultMap="LeaveRequestResult">
+        SELECT *
+        FROM sl_leave_request
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND leave_date_start &lt;= #{leaveDateEnd}
+          AND leave_date_end &gt;= #{leaveDateStart}
+        ORDER BY id DESC
+    </select>
+
+</mapper>

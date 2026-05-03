@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.delivery.mapper.SaleDailySummaryMapper">
+
+    <resultMap id="SaleDailySummaryVoMap" type="com.ruoyi.delivery.domain.vo.SaleDailySummaryVo">
+        <id property="id" column="id" />
+        <result property="beginTime" column="begin_time" />
+        <result property="endTime" column="end_time" />
+        <result property="deliveryCount" column="delivery_count" />
+        <result property="receivableAmount" column="receivable_amount" />
+        <result property="regionCode" column="region_code" />
+        <result property="actualReceivedAmount" column="actual_received_amount" />
+        <result property="ticketCount" column="ticket_count" />
+        <result property="ticketAmount" column="ticket_amount" />
+        <result property="regionCode" column="region_code" />
+        <result property="outWeight" column="out_weight" />
+        <result property="inWeight" column="in_weight" />
+        <result property="soldWeight" column="sold_weight" />
+        <result property="weightError" column="weight_error" />
+        <result property="remark" column="remark" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <insert id="insertSaleDailySummary" parameterType="com.ruoyi.delivery.domain.SaleDailySummary">
+        insert into sl_sale_daily_summary
+        (id, day, begin_time, end_time, user_name, user_id, region_code, wechat_amount, cash_amount, ticket_amount, ticket_count,
+         out_weight, in_weight, sold_weight, weight_error, remark, create_time, update_time, deleted)
+        values
+        (#{id}, #{day}, #{beginTime}, #{endTime}, #{userName}, #{userId}, #{regionCode}, #{wechatAmount}, #{cashAmount}, #{ticketAmount}, #{ticketCount},
+         #{outWeight}, #{inWeight}, #{soldWeight}, #{weightError}, #{remark}, #{createTime}, #{updateTime}, #{deleted})
+    </insert>
+
+    <select id="selectSummaryById" resultMap="SaleDailySummaryVoMap">
+        select s.id,
+               s.begin_time,
+               s.end_time,
+               count(r.id) as delivery_count,
+               ifnull(sum(r.receivable_amount), 0) as receivable_amount,
+               ifnull(sum(r.actual_received_amount), 0) as actual_received_amount,
+               s.ticket_count,
+               s.ticket_amount,
+               s.out_weight,
+               s.in_weight,
+               s.sold_weight,
+               s.weight_error,
+               s.remark,
+               s.create_time
+        from sl_sale_daily_summary s
+        left join sl_delivery_record r on r.settle_summary_id = s.id and r.is_deleted = 0
+        where s.id = #{id}
+        group by s.id, s.begin_time, s.end_time, s.ticket_count, s.ticket_amount, s.out_weight, s.in_weight, s.sold_weight, s.weight_error, s.remark, s.create_time
+    </select>
+
+    <select id="selectSummaryList" resultMap="SaleDailySummaryVoMap">
+        select s.id,
+               s.begin_time,
+               s.end_time,
+               count(r.id) as delivery_count,
+               ifnull(sum(r.receivable_amount), 0) as receivable_amount,
+               ifnull(sum(r.actual_received_amount), 0) as actual_received_amount,
+               s.ticket_count,
+               s.ticket_amount,
+               s.out_weight,
+               s.in_weight,
+               s.sold_weight,
+               s.weight_error,
+               s.remark,
+               s.create_time
+        from sl_sale_daily_summary s
+        left join sl_delivery_record r on r.settle_summary_id = s.id and r.is_deleted = 0
+        where s.deleted = 0
+        <if test="startTime != null">
+            and s.begin_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            and s.end_time &lt;= #{endTime}
+        </if>
+        group by s.id, s.begin_time, s.end_time, s.ticket_count, s.ticket_amount, s.out_weight, s.in_weight, s.sold_weight, s.weight_error, s.remark, s.create_time
+        order by s.begin_time desc, s.id desc
+    </select>
+
+    <select id="selectRecordsBySummaryIds" resultType="com.ruoyi.delivery.domain.DeliveryRecord">
+        select id, sequence_no, delivery_person_id, merchant_id, merchant_name, payment_method,
+               receivable_amount, actual_received_amount, actual_weight, note, detail_json,
+               delivery_date, settle_status, settle_summary_id, is_deleted, created_at, updated_at
+        from sl_delivery_record
+        where is_deleted = 0
+        <if test="summaryIds != null and summaryIds.size() > 0">
+            and settle_summary_id in
+            <foreach collection="summaryIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+
+</mapper>

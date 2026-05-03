@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SlWarehouseLogMapper">
+
+    <resultMap type="SlWarehouseLog" id="SlWarehouseLogResult">
+        <result property="id"    column="id"    />
+        <result property="logTime"    column="log_time"    />
+        <result property="warehouseId"    column="warehouse_id"    />
+        <result property="changeType"    column="change_type"    />
+        <result property="changeBefore"    column="change_before"    />
+        <result property="change"    column="change"    />
+        <result property="changeAfter"    column="change_after"    />
+        <result property="bussinessId"    column="bussiness_id"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectSlWarehouseLogVo">
+        select id, log_time, warehouse_id, change_type, change_before, change, change_after, bussiness_id, operator_id, create_time, create_by, remark from sl_warehouse_log
+    </sql>
+
+    <select id="selectSlWarehouseLogList" parameterType="SlWarehouseLog" resultMap="SlWarehouseLogResult">
+        <include refid="selectSlWarehouseLogVo"/>
+        <where>
+            <if test="logTime != null "> and log_time = #{logTime}</if>
+            <if test="warehouseId != null "> and warehouse_id = #{warehouseId}</if>
+            <if test="changeType != null "> and change_type = #{changeType}</if>
+            <if test="changeBefore != null "> and change_before = #{changeBefore}</if>
+            <if test="change != null "> and change = #{change}</if>
+            <if test="changeAfter != null "> and change_after = #{changeAfter}</if>
+            <if test="bussinessId != null "> and bussiness_id = #{bussinessId}</if>
+            <if test="operatorId != null "> and operator_id = #{operatorId}</if>
+        </where>
+    </select>
+
+    <select id="selectSlWarehouseLogById" parameterType="Long" resultMap="SlWarehouseLogResult">
+        <include refid="selectSlWarehouseLogVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSlWarehouseLog" parameterType="SlWarehouseLog">
+        insert into sl_warehouse_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="logTime != null">log_time,</if>
+            <if test="warehouseId != null">warehouse_id,</if>
+            <if test="changeType != null">change_type,</if>
+            <if test="changeBefore != null">change_before,</if>
+            <if test="change != null">change,</if>
+            <if test="changeAfter != null">change_after,</if>
+            <if test="bussinessId != null">bussiness_id,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="logTime != null">#{logTime},</if>
+            <if test="warehouseId != null">#{warehouseId},</if>
+            <if test="changeType != null">#{changeType},</if>
+            <if test="changeBefore != null">#{changeBefore},</if>
+            <if test="change != null">#{change},</if>
+            <if test="changeAfter != null">#{changeAfter},</if>
+            <if test="bussinessId != null">#{bussinessId},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateSlWarehouseLog" parameterType="SlWarehouseLog">
+        update sl_warehouse_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="logTime != null">log_time = #{logTime},</if>
+            <if test="warehouseId != null">warehouse_id = #{warehouseId},</if>
+            <if test="changeType != null">change_type = #{changeType},</if>
+            <if test="changeBefore != null">change_before = #{changeBefore},</if>
+            <if test="change != null">change = #{change},</if>
+            <if test="changeAfter != null">change_after = #{changeAfter},</if>
+            <if test="bussinessId != null">bussiness_id = #{bussinessId},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSlWarehouseLogById" parameterType="Long">
+        delete from sl_warehouse_log where id = #{id}
+    </delete>
+
+    <delete id="deleteSlWarehouseLogByIds" parameterType="String">
+        delete from sl_warehouse_log where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

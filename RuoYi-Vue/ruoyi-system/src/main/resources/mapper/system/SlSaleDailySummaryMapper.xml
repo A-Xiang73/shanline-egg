@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SlSaleDailySummaryMapper">
+    
+    <resultMap type="SlSaleDailySummary" id="SlSaleDailySummaryResult">
+        <result property="id"    column="id"    />
+        <result property="day"    column="day"    />
+        <result property="userName"    column="user_name"    />
+        <result property="userId"    column="user_id"    />
+        <result property="wechatAmount"    column="wechat_amount"    />
+        <result property="cashAmount"    column="cash_amount"    />
+        <result property="ticketCount"    column="ticket_count"    />
+        <result property="ticketAmount"    column="ticket_amount"    />
+        <result property="outWeight"    column="out_weight"    />
+        <result property="inWeight"    column="in_weight"    />
+        <result property="soldWeight"    column="sold_weight"    />
+        <result property="weightError"    column="weight_error"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="deleted"    column="deleted"    />
+    </resultMap>
+
+    <sql id="selectSlSaleDailySummaryVo">
+        select id, day,user_id, user_name, wechat_amount, cash_amount, ticket_count,ticket_amount, out_weight, in_weight, sold_weight, weight_error, create_time, update_time, deleted from sl_sale_daily_summary
+    </sql>
+
+    <select id="selectSlSaleDailySummaryList" parameterType="SlSaleDailySummary" resultMap="SlSaleDailySummaryResult">
+        <include refid="selectSlSaleDailySummaryVo"/>
+        <where>  
+            <if test="day != null "> and day = #{day}</if>
+            <if test="wechatAmount != null "> and wechat_amount = #{wechatAmount}</if>
+            <if test="cashAmount != null "> and cash_amount = #{cashAmount}</if>
+            <if test="ticketAmount != null "> and ticket_amount = #{ticketAmount}</if>
+            <if test="outWeight != null "> and out_weight = #{outWeight}</if>
+            <if test="inWeight != null "> and in_weight = #{inWeight}</if>
+            <if test="soldWeight != null "> and sold_weight = #{soldWeight}</if>
+            <if test="weightError != null "> and weight_error = #{weightError}</if>
+            <if test="deleted != null "> and deleted = #{deleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectSlSaleDailySummaryById" parameterType="Long" resultMap="SlSaleDailySummaryResult">
+        <include refid="selectSlSaleDailySummaryVo"/>
+        where id = #{id}
+    </select>
+    <sql id="querySql">
+        <where>
+            <if test="params.startTime!=null">
+                and `day` >= #{params.startTime}
+            </if>
+            <if test="params.endTime!=null">
+                and `day` &lt; #{params.endTime}
+            </if>
+            <if test="params.userIds!=null">
+                and user_id in
+                <foreach item="item" collection="params.userIds" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </sql>
+    <select id="statisticsAmount" resultType="com.ruoyi.system.domain.vo.SlSummaryStatisticsVo">
+        select sum(wechat_amount)+sum(cash_amount)+sum(ticket_amount) as totalIncome, sum(cash_amount)+sum(wechat_amount) as usableIncome, sum(ticket_amount) as ticketAmount, sum(ticket_count) as ticketCount from sl_sale_daily_summary
+        <include refid="querySql"></include>
+    </select>
+    <select id="listParams" resultType="com.ruoyi.system.domain.SlSaleDailySummary">
+        select * from sl_sale_daily_summary
+        <include refid="querySql"></include>
+        order by `day` desc
+        <if test="page != null">
+            limit #{page.offset}, #{page.pageSize}
+        </if>
+    </select>
+    <select id="countParams" resultType="java.lang.Long">
+
+        select count(*) from sl_sale_daily_summary
+        <include refid="querySql"></include>
+    </select>
+
+
+    <insert id="insertSlSaleDailySummary" parameterType="SlSaleDailySummary">
+        insert into sl_sale_daily_summary
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="day != null">day,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="wechatAmount != null">wechat_amount,</if>
+            <if test="cashAmount != null">cash_amount,</if>
+            <if test="ticketCount != null">ticket_count,</if>
+            <if test="ticketAmount != null">ticket_amount,</if>
+            <if test="outWeight != null">out_weight,</if>
+            <if test="inWeight != null">in_weight,</if>
+            <if test="soldWeight != null">sold_weight,</if>
+            <if test="weightError != null">weight_error,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="deleted != null">deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="day != null">#{day},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="wechatAmount != null">#{wechatAmount},</if>
+            <if test="cashAmount != null">#{cashAmount},</if>
+            <if test="ticketCount != null">#{ticketCount},</if>
+            <if test="ticketAmount != null">#{ticketAmount},</if>
+            <if test="outWeight != null">#{outWeight},</if>
+            <if test="inWeight != null">#{inWeight},</if>
+            <if test="soldWeight != null">#{soldWeight},</if>
+            <if test="weightError != null">#{weightError},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="deleted != null">#{deleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSlSaleDailySummary" parameterType="SlSaleDailySummary">
+        update sl_sale_daily_summary
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="day != null">day = #{day},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="wechatAmount != null">wechat_amount = #{wechatAmount},</if>
+            <if test="cashAmount != null">cash_amount = #{cashAmount},</if>
+            <if test="ticketCount != null">ticket_count = #{ticketCount},</if>
+            <if test="ticketAmount != null">ticket_amount = #{ticketAmount},</if>
+            <if test="outWeight != null">out_weight = #{outWeight},</if>
+            <if test="inWeight != null">in_weight = #{inWeight},</if>
+            <if test="soldWeight != null">sold_weight = #{soldWeight},</if>
+            <if test="weightError != null">weight_error = #{weightError},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="deleted != null">deleted = #{deleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSlSaleDailySummaryById" parameterType="Long">
+        delete from sl_sale_daily_summary where id = #{id}
+    </delete>
+
+    <delete id="deleteSlSaleDailySummaryByIds" parameterType="String">
+        delete from sl_sale_daily_summary where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

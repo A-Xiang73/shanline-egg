@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SlWarehouseMapper">
+    
+    <resultMap type="SlWarehouse" id="SlWarehouseResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+    </resultMap>
+
+    <sql id="selectSlWarehouseVo">
+        select id, name, status, manager_id from sl_warehouse
+    </sql>
+
+    <select id="selectSlWarehouseList" parameterType="SlWarehouse" resultMap="SlWarehouseResult">
+        <include refid="selectSlWarehouseVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectSlWarehouseById" parameterType="Long" resultMap="SlWarehouseResult">
+        <include refid="selectSlWarehouseVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectBatchIds" resultType="com.ruoyi.system.domain.SlWarehouse">
+        select id, name from sl_warehouse where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <insert id="insertSlWarehouse" parameterType="SlWarehouse">
+        insert into sl_warehouse
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="name != null">name,</if>
+            <if test="status != null">status,</if>
+            <if test="managerId !=null">
+                manager_id,
+            </if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="name != null">#{name},</if>
+            <if test="status != null">#{status},</if>
+            <if test="managerId !=null">#{managerId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSlWarehouse" parameterType="SlWarehouse">
+        update sl_warehouse
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSlWarehouseById" parameterType="Long">
+        delete from sl_warehouse where id = #{id}
+    </delete>
+
+    <delete id="deleteSlWarehouseByIds" parameterType="String">
+        delete from sl_warehouse where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

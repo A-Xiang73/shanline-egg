@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.delivery.mapper.DeliveryRecordMapper">
+
+    <resultMap id="DeliveryRecordMap" type="com.ruoyi.delivery.domain.DeliveryRecord">
+        <id property="id" column="id" />
+        <result property="sequenceNo" column="sequence_no" />
+        <result property="deliveryPersonId" column="delivery_person_id" />
+        <result property="merchantId" column="merchant_id" />
+        <result property="merchantName" column="merchant_name" />
+        <result property="paymentMethod" column="payment_method" />
+        <result property="regionCode" column="region_code" />
+        <result property="receivableAmount" column="receivable_amount" />
+        <result property="actualReceivedAmount" column="actual_received_amount" />
+        <result property="actualWeight" column="actual_weight" />
+        <result property="note" column="note" />
+        <result property="detailJson" column="detail_json" />
+        <result property="deliveryDate" column="delivery_date" />
+        <result property="settleStatus" column="settle_status" />
+        <result property="settleSummaryId" column="settle_summary_id" />
+        <result property="isDeleted" column="is_deleted" />
+        <result property="createdAt" column="created_at" />
+        <result property="updatedAt" column="updated_at" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, sequence_no, delivery_person_id, merchant_id, merchant_name, payment_method, region_code,
+        receivable_amount, actual_received_amount, actual_weight, note, detail_json,
+        delivery_date, settle_status, settle_summary_id, is_deleted, created_at, updated_at
+    </sql>
+
+    <select id="selectDeliveryRecordById" resultMap="DeliveryRecordMap">
+        select <include refid="Base_Column_List" />
+        from sl_delivery_record
+        where id = #{id}
+    </select>
+
+    <select id="selectDeliveryRecordList" resultMap="DeliveryRecordMap">
+        select <include refid="Base_Column_List" />
+        from sl_delivery_record
+        where is_deleted = 0 and settle_status = 0
+        <if test="sequenceNo != null and sequenceNo != ''">
+            and sequence_no like concat('%', #{sequenceNo}, '%')
+        </if>
+        <if test="merchantName != null and merchantName != ''">
+            and merchant_name like concat('%', #{merchantName}, '%')
+        </if>
+        <if test="deliveryPersonId != null">
+            and delivery_person_id = #{deliveryPersonId}
+        </if>
+        <if test="deliveryDate != null">
+            and delivery_date = #{deliveryDate}
+        </if>
+        order by delivery_date desc, id desc
+    </select>
+
+    <select id="selectDeliveryRecordListBySummaryId" resultMap="DeliveryRecordMap">
+        select <include refid="Base_Column_List" />
+        from sl_delivery_record
+        where is_deleted = 0 and settle_summary_id = #{summaryId}
+        order by delivery_date desc, id desc
+    </select>
+
+    <insert id="insertDeliveryRecord" parameterType="com.ruoyi.delivery.domain.DeliveryRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into sl_delivery_record
+        (sequence_no, delivery_person_id, merchant_id, merchant_name, payment_method, region_code,
+         receivable_amount, actual_received_amount, actual_weight, note, detail_json,
+         delivery_date, settle_status, settle_summary_id, is_deleted, created_at, updated_at)
+        values
+        (#{sequenceNo}, #{deliveryPersonId}, #{merchantId}, #{merchantName}, #{paymentMethod}, #{regionCode},
+         #{receivableAmount}, #{actualReceivedAmount}, #{actualWeight}, #{note}, #{detailJson},
+         #{deliveryDate}, #{settleStatus}, #{settleSummaryId}, #{isDeleted}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateDeliveryRecord" parameterType="com.ruoyi.delivery.domain.DeliveryRecord">
+        update sl_delivery_record
+        set merchant_id = #{merchantId},
+            merchant_name = #{merchantName},
+            payment_method = #{paymentMethod},
+            receivable_amount = #{receivableAmount},
+            actual_received_amount = #{actualReceivedAmount},
+            actual_weight = #{actualWeight},
+            note = #{note},
+            detail_json = #{detailJson},
+            delivery_date = #{deliveryDate},
+            settle_status = #{settleStatus},
+            settle_summary_id = #{settleSummaryId},
+            updated_at = #{updatedAt}
+        where id = #{id}
+    </update>
+
+    <update id="deleteDeliveryRecordById">
+        update sl_delivery_record set is_deleted = 1, updated_at = now() where id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,11 @@
+import request from '@/utils/request'
+
+// 上传文件
+export function upload(query) {
+  return request({
+    url: '/system/file/upload',
+    method: 'post',
+    params: query
+  })
+}
+
